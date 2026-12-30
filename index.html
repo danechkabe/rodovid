@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<title>Родовід</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --paper:#f7f4ee; --ink:#161513; --dim:#6e6a62; --rule:#ddd6c9;
+  --pat:#1f3a5f; --mat:#8a4f22; --mem:#5a5750; --card:#fffdf8;
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--paper); color:var(--ink);
+  font:16px/1.55 ui-serif,Georgia,"Times New Roman",serif;
+  padding:0 0 80px;
+}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+
+/* ---- шапка ---- */
+header{padding:52px 0 30px;border-bottom:1px solid var(--rule)}
+h1{font-size:clamp(30px,8vw,46px);font-weight:400;letter-spacing:-.015em;line-height:1.05}
+h1 em{font-style:normal;color:var(--pat)}
+.sub{margin-top:14px;color:var(--dim);font-size:15px;max-width:52ch}
+.counts{display:flex;flex-wrap:wrap;gap:22px;margin-top:22px}
+.counts div{font-size:13px;color:var(--dim)}
+.counts b{display:block;font-size:26px;color:var(--ink);font-weight:400;line-height:1.2}
+
+/* ---- легенда ---- */
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin:22px 0 0;font-size:12.5px;color:var(--dim)}
+.legend span{display:flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.d1{background:#2d6a3f}.d2{background:#b08a2e}.d3{background:#a84b3a}
+
+/* ---- покоління ---- */
+section{padding:40px 0 0}
+.gen{position:relative;padding-left:60px;padding-bottom:30px}
+.gen::before{content:"";position:absolute;left:19px;top:8px;bottom:-8px;width:1px;background:var(--rule)}
+.gen:last-child::before{bottom:auto;height:26px}
+.gen .yr{
+  position:absolute;left:0;top:0;width:40px;text-align:left;
+  font-size:11px;letter-spacing:.09em;color:var(--dim);
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;padding-top:3px;
+}
+.gen .yr::after{content:"";position:absolute;left:19px;top:7px;width:9px;height:9px;border-radius:50%;background:var(--paper);border:1.5px solid var(--pat)}
+.gen.m .yr::after{border-color:var(--mat)}
+.gen h2{font-size:13px;font-weight:400;letter-spacing:.11em;text-transform:uppercase;color:var(--dim);margin-bottom:14px}
+
+/* ---- картка людини ---- */
+.p{
+  background:var(--card);border:1px solid var(--rule);border-left:3px solid var(--pat);
+  padding:13px 15px;margin-bottom:9px;border-radius:2px;
+}
+.p.m{border-left-color:var(--mat)}
+.p.g{border-left-color:var(--mem);background:#f3f1ec}
+.p .nm{font-size:17.5px;line-height:1.3}
+.p .nm .alt{color:var(--dim);font-size:14px}
+.p .mt{font-size:13.5px;color:var(--dim);margin-top:4px}
+.p .src{font-size:12px;color:var(--dim);margin-top:7px;display:flex;align-items:center;gap:6px}
+.p.me{border-left-width:3px;background:#1f3a5f;border-color:#1f3a5f}
+.p.me .nm,.p.me .mt{color:#f2eee6}
+.p.me .mt{opacity:.75}
+
+/* дрібні — сиблінги */
+.sib{margin:4px 0 12px 0;display:flex;flex-direction:column;gap:5px}
+.sib .s{
+  font-size:14px;padding:7px 12px;background:#fffdf8;border:1px solid var(--rule);
+  border-radius:2px;color:#2e2b26;
+}
+.sib .s b{font-weight:400}
+.sib .s i{font-style:normal;color:var(--dim);font-size:12.5px}
+.sib .s.gh{background:#f3f1ec;color:#4b4842}
+.sib .lbl{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);margin:6px 0 2px}
+
+/* ---- блоки ---- */
+.block{margin-top:52px;padding-top:30px;border-top:1px solid var(--rule)}
+.block h3{font-size:19px;font-weight:400;margin-bottom:6px}
+.block .note{color:var(--dim);font-size:14px;max-width:58ch;margin-bottom:16px}
+ul.docs{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.docs li{font-size:14.5px;padding-left:18px;position:relative;color:#2e2b26}
+ul.docs li::before{content:"";position:absolute;left:0;top:9px;width:6px;height:1px;background:var(--dim)}
+ul.docs li b{font-weight:400;color:var(--ink)}
+ul.docs li span{color:var(--dim);font-size:13px;display:block;margin-top:2px}
+
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px}
+td{padding:8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+td:first-child{color:var(--dim);width:58%;padding-right:14px}
+td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--rule);font-size:12.5px;color:var(--dim);line-height:1.7}
+a{color:var(--pat)}
+@media(max-width:480px){
+  .gen{padding-left:46px}
+  .gen::before{left:13px}
+  .gen .yr{width:34px;font-size:10px}
+  .gen .yr::after{left:9px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Родовід<br><em>Ушакови</em> · Білі · Рибкіни</h1>
+  <p class="sub">Сім поколінь угору — від Києва 1998 до Мінська близько 1820. Зібрано з родинних переписок, документів Яд Вашем, списків Могильовської губернії та київських РАЦС.</p>
+  <div class="counts">
+    <div><b>7</b>поколінь</div>
+    <div><b>1810-ті</b>найглибший предок</div>
+    <div><b>6</b>загинули в гетто</div>
+    <div><b>30.12.2026</b>станом на</div>
+  </div>
+  <div class="legend">
+    <span><i class="dot d1"></i>підтверджено документом</span>
+    <span><i class="dot d2"></i>зі слів родини</span>
+    <span><i class="dot d3"></i>припущення</span>
+  </div>
+</header>
+
+<section>
+
+<!-- 0 -->
+<div class="gen">
+  <div class="yr">1998</div>
+  <h2>Покоління 0</h2>
+  <div class="p me">
+    <div class="nm">Білий Даніїл Дмитрович</div>
+    <div class="mt">10 лютого 1998, Київ · актовий запис 1499, Оболонський РАЦС</div>
+  </div>
+  <div class="sib">
+    <div class="lbl">по мамі</div>
+    <div class="s"><b>Анастасія</b> — зведена сестра <i>· чоловік Микола, троє дітей</i></div>
+  </div>
+</div>
+
+<!-- 1 -->
+<div class="gen">
+  <div class="yr">1960-ті</div>
+  <h2>Покоління 1 · батьки</h2>
+  <div class="p">
+    <div class="nm">Білий Дмитро Олександрович</div>
+    <div class="mt">17 грудня · Київ</div>
+    <div class="src"><i class="dot d1"></i>свідоцтво про народження Даніїла</div>
+  </div>
+  <div class="sib">
+    <div class="s"><b>Марина Олександрівна</b> — рідна сестра тата</div>
+  </div>
+  <div class="p m">
+    <div class="nm">Бояшенко Наталія Борисівна</div>
+    <div class="mt">15 серпня 1964</div>
+    <div class="src"><i class="dot d1"></i>документ</div>
+  </div>
+</div>
+
+<!-- 2 -->
+<div class="gen">
+  <div class="yr">1939</div>
+  <h2>Покоління 2 · дідусі й бабусі</h2>
+
+  <div class="p">
+    <div class="nm">Ушакова Любов Іллівна <span class="alt">· у документах воєнного часу Любов <b>Ізраїлівна</b></span></div>
+    <div class="mt">28 лютого 1939, Київ · лікарка · жива, Оболонь · прізвище при шлюбі не міняла</div>
+    <div class="src"><i class="dot d1"></i>техпаспорт на дачу · список евакуйованих Яд Вашем</div>
+  </div>
+  <div class="sib">
+    <div class="lbl">її брат і сестра</div>
+    <div class="s"><b>Тетяна Іллівна Ушакова</b> <i>· жила на Славутичі, з 2022 Ізраїль</i></div>
+    <div class="s gh"><b>Володимир</b> <i>· «дядя Вова», помер 21.04.2025, без дітей</i></div>
+  </div>
+
+  <div class="p">
+    <div class="nm">Білий Олександр</div>
+    <div class="mt">1 жовтня · лікар · помер близько 10 січня 2018</div>
+    <div class="src"><i class="dot d2"></i>зі слів родини · по батькові й батьки невідомі</div>
+  </div>
+
+  <div class="p m">
+    <div class="nm">Рибкіна Ліна Василівна</div>
+    <div class="mt">5 травня, близько 1940 · інженерка АТС · Поділ → Березняки → з 1987 Когалим</div>
+    <div class="src"><i class="dot d2"></i>зі слів родини</div>
+  </div>
+  <div class="sib">
+    <div class="lbl">ймовірно її брати — знайдено 30.12.2026</div>
+    <div class="s"><b>Рибкін Лев Васильович</b> <i>· 13.02.1924, Київ · ДАК Р-1654, оп. 1, спр. 279, арк. 477</i></div>
+    <div class="s"><b>Рибкін Генадій Васильович</b> <i>· 12.08.1929, Київ · ДАК Р-1654, оп. 1, спр. 622, арк. 246</i></div>
+  </div>
+
+  <div class="p m">
+    <div class="nm">Борис <span class="alt">· кровний дід по мамі</span></div>
+    <div class="mt">прізвище невідоме · у переписках майже не згадується</div>
+    <div class="src"><i class="dot d3"></i>припущення, що Бояшенко — саме його прізвище</div>
+  </div>
+  <div class="sib">
+    <div class="s gh"><b>Вадим Кузьмич</b> <i>· чоловік Ліни в Когалимі, не кровний дід · його сестра Таня в Берліні</i></div>
+  </div>
+</div>
+
+<!-- 3 -->
+<div class="gen">
+  <div class="yr">1913</div>
+  <h2>Покоління 3 · прадіди</h2>
+  <div class="p">
+    <div class="nm">Ушаков Ізраїль Львович <span class="alt">· удома Ілля</span></div>
+    <div class="mt">1913, Київ · фотограф, пізніше Київський дім моди · у війну начгосп «Дому оборони» МПВО · евакуація в Камишин, вул. Калініна 10</div>
+    <div class="src"><i class="dot d1"></i>Яд Вашем, мікрофільм JM/5572078, кадр 00564, рядок 1662</div>
+  </div>
+  <div class="p">
+    <div class="nm">Ушакова Рахіль Аронівна</div>
+    <div class="mt">1913 · у евакуації не працювала · ім'я підтвердила бабуся Люба</div>
+    <div class="src"><i class="dot d1"></i>той самий список, рядок 1663</div>
+  </div>
+  <div class="p m">
+    <div class="nm">Василь Рибкін</div>
+    <div class="mt">близько 1895–1900, Київ · батько Ліни, Лева і Генадія</div>
+    <div class="src"><i class="dot d2"></i>по батькові дітей</div>
+  </div>
+</div>
+
+<!-- 4 -->
+<div class="gen">
+  <div class="yr">1880-ті</div>
+  <h2>Покоління 4 · прапрадіди</h2>
+  <div class="p">
+    <div class="nm">Лейб (Лев) Ушаков</div>
+    <div class="mt">Орша → Мінськ, переїзд до 1903 · семеро дітей</div>
+    <div class="src"><i class="dot d1"></i>листи свідчень Яд Вашем, подала Діна Соломонівна Ушакова, Кір'ят-Гат, 1993–94</div>
+  </div>
+  <div class="p">
+    <div class="nm">Рися-Бейля Ботвіннік</div>
+    <div class="mt">дружина Лейби · Ботвіннік — відоме мінське прізвище</div>
+    <div class="src"><i class="dot d1"></i>листи свідчень</div>
+  </div>
+  <div class="sib">
+    <div class="lbl">їхні діти — брати й сестри прадіда Ізраїля</div>
+    <div class="s gh"><b>Лазар</b> 1903 <i>· дружина Діна Соломонівна, донька Емма 1941</i></div>
+    <div class="s gh"><b>Соня</b> 1907 <i>· загинула в Мінському гетто, червень 1942</i></div>
+    <div class="s"><b>Рахіль Львівна</b> 1909 <i>· інженерка-хімікиня воєнного заводу, Мінськ → евакуація з родиною брата</i></div>
+    <div class="s gh"><b>Добруся</b> <i>· Мінське гетто, літо 1942</i></div>
+    <div class="s gh"><b>Віра Соловейчик</b> <i>· дівоче Ушакова · Мінське гетто 1942</i></div>
+    <div class="s gh"><b>Марія Гуревич</b> <i>· дівоче Ушакова · Мінське гетто 1942</i></div>
+    <div class="s"><b>Ізраїль</b> 1913 <i>· відділився в Київ — прадід</i></div>
+  </div>
+  <div class="p">
+    <div class="nm">Арон</div>
+    <div class="mt">батько Рахілі Аронівни · його друга донька вийшла за Грайцера</div>
+    <div class="src"><i class="dot d1"></i>по батькові прабабусі</div>
+  </div>
+</div>
+
+<!-- 5 -->
+<div class="gen">
+  <div class="yr">1840-ті</div>
+  <h2>Покоління 5</h2>
+  <div class="p">
+    <div class="nm">Сроль Нотов Ушаков <span class="alt">· Сроль = Ізраїль</span></div>
+    <div class="mt">домовласник Мінська, Александровська вул., 3-тя частина міста · у 1891 живий</div>
+    <div class="src"><i class="dot d1"></i>Памятная книжка Минской губернии, окладні книги жовтня 1891, с. 110</div>
+  </div>
+  <div class="sib">
+    <div class="lbl">його брат</div>
+    <div class="s"><b>Еля Нотов Ушаков</b> <i>· сусідній будинок на тій самій вулиці</i></div>
+    <div class="s"><b>Соломон Ізраїлевич</b> 1874 <i>· бухгалтер, Ленінград, помер у блокаду 19.03.1942 · ймовірний брат Лейби</i></div>
+  </div>
+</div>
+
+<!-- 6 -->
+<div class="gen">
+  <div class="yr">1810-ті</div>
+  <h2>Покоління 6 · найглибший предок</h2>
+  <div class="p">
+    <div class="nm">Нота Ушаков</div>
+    <div class="mt">народився орієнтовно 1810–1825 · їдишське Нотэ, від імені Натан · прапрапрапрадід Даніїла</div>
+    <div class="src"><i class="dot d1"></i>по батькові синів Сроля та Елі у списку 1891 року</div>
+  </div>
+</div>
+
+</section>
+
+<div class="block">
+  <h3>Ланцюг на вісім кроків</h3>
+  <p class="note">Ізраїля 1913 назвали на честь діда Сроля — за ашкеназьким звичаєм називати на честь померлого предка. Це підтверджує з'єднання.</p>
+  <p style="font-size:15px;line-height:2.1">Нота <span style="color:#6e6a62">→</span> Сроль <span style="color:#6e6a62">→</span> Лейб <span style="color:#6e6a62">→</span> Ізраїль <span style="color:#6e6a62">→</span> Любов <span style="color:#6e6a62">→</span> Дмитро <span style="color:#6e6a62">→</span> Даніїл</p>
+</div>
+
+<div class="block">
+  <h3>Бокові гілки, які живі</h3>
+  <ul class="docs">
+    <li><b>Ізраїль, Зіхрон-Яаков.</b> Тетяна Іллівна — рідна сестра бабусі. Її донька Раяна вже складала це дерево у 2022 і знайшла близько 20 родичів у Фейсбуці через правнучку Стелли. <span>Найшвидший шлях углиб — поговорити з нею.</span></li>
+    <li><b>Цюрих.</b> Рудольф Грайцер — лікар, Stadtspital Triemli. Четвероюрідний брат. <span>Гостював у нього 1–3 серпня 2025.</span></li>
+    <li><b>Нью-Йорк.</b> Mikhail Graytser, Yeshiva University. <span>Лист 2018 року.</span></li>
+    <li><b>Київ.</b> Люда Грайцер. Геннадій Грайцер — друг і колега тата, троюрідний брат Дмитра — помер у 2021 від ковіду. <span>Грайцери — свояки, не кров: бабуся Гени була донькою Арона, рідною сестрою прабабусі Рахілі.</span></li>
+  </ul>
+</div>
+
+<div class="block">
+  <h3>Що ще не знайдено</h3>
+  <table>
+    <tr><td>По батькові й батьки діда Олександра Білого</td><td>0%</td></tr>
+    <tr><td>Прізвище кровного діда Бориса</td><td>0%</td></tr>
+    <tr><td>Дівоче прізвище Ліни Василівни</td><td>0%</td></tr>
+    <tr><td>Батько Арона (друга прапрадідова лінія)</td><td>0%</td></tr>
+    <tr><td>Батько Ноти — глибше 1810-х</td><td>20–30%</td></tr>
+    <tr><td>Чи міняли прізвище з Іцхокін на Ушаков</td><td>≤15%, радше ні</td></tr>
+  </table>
+</div>
+
+<div class="block">
+  <h3>Три документи, які закриють головне</h3>
+  <ul class="docs">
+    <li><b>НІАБ, фонд 917, опис 1</b> — шлюби мінського рабинату 1890–1915. <span>Шлюб Лейби дасть запис «Лейба Сролев Ушаков» — прямий доказ з'єднання з Нотою.</span></li>
+    <li><b>НІАБ, фонд 1226, опис 2</b> — народження в Мінську, серед них 1909 рік. <span>Народження Рахілі Львівни назве ім'я матері — звірка з Рисею-Бейлею Ботвіннік. Плівки 4388731 і 4388732 лежать безкоштовно на FamilySearch.</span></li>
+    <li><b>НІАБ, фонд 330, опис 1, справа 2002</b> — посімейний список міщан-євреїв Мінська 1894: 884 родини, 1612 осіб. <span>За покажчиком JewishGen прізвище Ushakov у списку є. Це вся родина Ноти поіменно, з віком.</span></li>
+  </ul>
+</div>
+
+<div class="block">
+  <h3>Найперше, що варто зробити</h3>
+  <ul class="docs">
+    <li><b>Звороти старих фото в бабусі на Оболоні.</b> <span>Якщо на картоні стоїть штамп ательє «Ицхокин» — це пояснило б одразу все: і «наше прізвище було Іцхаков», і Оршу, і фотографа в роду. Один вечір з ліхтариком.</span></li>
+    <li><b>Свідоцтво про народження прадіда і його партквиток.</b> <span>Лежать у бабусі. Там імена його батьків — закриває покоління 4 документально.</span></li>
+    <li><b>Autosomal-тест ДНК бабусі Любові.</b> <span>Вона єдина жива людина з ДНК Ізраїля і Рахілі. Їй 87 — це терміново. Y-хромосома Даніїла йде від Білих і до Ушакових стосунку не має.</span></li>
+  </ul>
+</div>
+
+<footer>
+  Приватна сторінка, закрита від пошукових систем. Адреси, телефони, документні номери й дані неповнолітніх сюди не винесені — вони лише в зашифрованій нотатці.<br>
+  Зелена позначка — прочитано в документі власними очима. Жовта — зі слів родини. Червона — поки що здогад.
+</footer>
+
+</div>
+</body>
+</html>
