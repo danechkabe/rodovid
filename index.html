@@ -2,378 +2,354 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 <title>Родовід</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
-  --paper:#f7f4ee; --ink:#161513; --dim:#6e6a62; --rule:#ddd6c9;
-  --pat:#1f3a5f; --mat:#8a4f22; --mem:#5a5750; --card:#fffdf8;
+  --paper:#f7f4ee; --ink:#1b1a17; --dim:#6e6a62; --rule:#e2dccf; --card:#fffdf8;
+  --me:#1f3a5f; --pat:#3f6d8e; --jew:#9c5a2f; --mat:#5f7a49; --wall:#b8b0a2;
 }
-html{-webkit-text-size-adjust:100%}
-body{
-  background:var(--paper); color:var(--ink);
-  font:16px/1.55 ui-serif,Georgia,"Times New Roman",serif;
-  padding:0 0 80px;
-}
-.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+html,body{background:var(--paper);color:var(--ink);font:16px/1.5 ui-serif,Georgia,"Times New Roman",serif}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
 
-/* ---- шапка ---- */
-header{padding:52px 0 30px;border-bottom:1px solid var(--rule)}
-h1{font-size:clamp(30px,8vw,46px);font-weight:400;letter-spacing:-.015em;line-height:1.05}
-h1 em{font-style:normal;color:var(--pat)}
-.sub{margin-top:14px;color:var(--dim);font-size:15px;max-width:52ch}
-.counts{display:flex;flex-wrap:wrap;gap:22px;margin-top:22px}
-.counts div{font-size:13px;color:var(--dim)}
-.counts b{display:block;font-size:26px;color:var(--ink);font-weight:400;line-height:1.2}
+header{padding:34px 0 16px}
+h1{font-size:clamp(26px,7vw,40px);font-weight:400;letter-spacing:-.015em;line-height:1.05}
+h1 em{font-style:normal;color:var(--jew)}
+.sub{margin-top:10px;color:var(--dim);font-size:14.5px;max-width:56ch}
 
-/* ---- легенда ---- */
-.legend{display:flex;flex-wrap:wrap;gap:16px;margin:22px 0 0;font-size:12.5px;color:var(--dim)}
+.legend{display:flex;flex-wrap:wrap;gap:7px 16px;margin:16px 0 6px;font-size:12px;color:var(--dim)}
 .legend span{display:flex;align-items:center;gap:6px}
-.dot{width:9px;height:9px;border-radius:50%;flex:none}
-.d1{background:#2d6a3f}.d2{background:#b08a2e}.d3{background:#a84b3a}
+.sw{width:11px;height:11px;border-radius:3px;flex:none}
+.l-pat{background:var(--pat)}.l-jew{background:var(--jew)}.l-mat{background:var(--mat)}.l-me{background:var(--me)}
+.legend .conf{border:1.5px solid var(--dim);width:11px;height:11px;border-radius:50%}
+.legend .c-word{border-style:dashed}.legend .c-guess{border-style:dotted;opacity:.6}
 
-/* ---- покоління ---- */
-section{padding:40px 0 0}
-.gen{position:relative;padding-left:60px;padding-bottom:30px}
-.gen::before{content:"";position:absolute;left:19px;top:8px;bottom:-8px;width:1px;background:var(--rule)}
-.gen:last-child::before{bottom:auto;height:26px}
-.gen .yr{
-  position:absolute;left:0;top:0;width:40px;text-align:left;
-  font-size:11px;letter-spacing:.09em;color:var(--dim);
-  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;padding-top:3px;
+/* ---- tree canvas ---- */
+#treewrap{
+  position:relative;margin:6px -16px 0;padding:0;
+  overflow:auto;-webkit-overflow-scrolling:touch;
+  background:
+    radial-gradient(circle at 1px 1px, #e7e1d4 1px, transparent 0) 0 0/22px 22px;
+  border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);
+  cursor:grab;touch-action:pan-x pan-y;
+  max-height:72vh;
 }
-.gen .yr::after{content:"";position:absolute;left:19px;top:7px;width:9px;height:9px;border-radius:50%;background:var(--paper);border:1.5px solid var(--pat)}
-.gen.m .yr::after{border-color:var(--mat)}
-.gen h2{font-size:13px;font-weight:400;letter-spacing:.11em;text-transform:uppercase;color:var(--dim);margin-bottom:14px}
-
-/* ---- картка людини ---- */
-.p{
-  background:var(--card);border:1px solid var(--rule);border-left:3px solid var(--pat);
-  padding:13px 15px;margin-bottom:9px;border-radius:2px;
+#treewrap.drag{cursor:grabbing}
+#canvas{position:relative}
+#lines{position:absolute;inset:0;pointer-events:none}
+.node{
+  position:absolute;width:152px;min-height:60px;
+  background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--pat);
+  border-radius:9px;padding:9px 10px 9px 11px;cursor:pointer;
+  box-shadow:0 1px 2px rgba(60,50,30,.06);transition:box-shadow .12s,transform .12s;
+  display:flex;flex-direction:column;gap:3px;
 }
-.p.m{border-left-color:var(--mat)}
-.p.g{border-left-color:var(--mem);background:#f3f1ec}
-.p .nm{font-size:17.5px;line-height:1.3}
-.p .nm .alt{color:var(--dim);font-size:14px}
-.p .mt{font-size:13.5px;color:var(--dim);margin-top:4px}
-.p .src{font-size:12px;color:var(--dim);margin-top:7px;display:flex;align-items:center;gap:6px}
-.p.me{border-left-width:3px;background:#1f3a5f;border-color:#1f3a5f}
-.p.me .nm,.p.me .mt{color:#f2eee6}
-.p.me .mt{opacity:.75}
+.node:hover{box-shadow:0 4px 14px rgba(60,50,30,.14);transform:translateY(-1px)}
+.node:active{transform:translateY(0)}
+.node.pat{border-left-color:var(--pat)}
+.node.jew{border-left-color:var(--jew)}
+.node.mat{border-left-color:var(--mat)}
+.node.me{border-left-color:var(--me);background:var(--me);border-color:var(--me)}
+.node.me .nnm{color:#f4efe6}.node.me .nyr{color:#c6d2de}
+.node.wall{border:1.5px dashed var(--wall);background:#f3f1ec;cursor:pointer}
+.node .top{display:flex;align-items:center;gap:8px}
+.av{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;
+  font-size:13px;color:#fff;font-weight:600;font-family:system-ui,sans-serif}
+.av.pat{background:var(--pat)}.av.jew{background:var(--jew)}.av.mat{background:var(--mat)}.av.me{background:#fff;color:var(--me)}
+.av.wall{background:var(--wall);color:#fff}
+.nnm{font-size:14px;line-height:1.15;font-weight:500}
+.node.wall .nnm{color:var(--dim);font-weight:400;font-size:13px}
+.nyr{font-size:12px;color:var(--dim);font-family:ui-monospace,Menlo,monospace}
+.cdot{position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--dim)}
+.cdot.doc{background:var(--dim);border-color:var(--dim)}
+.cdot.word{border-style:dashed;background:transparent}
+.cdot.guess{border-style:dotted;background:transparent;opacity:.55}
+.node.me .cdot{display:none}
+.kids{position:absolute;right:8px;bottom:7px;font-size:11px;color:var(--dim)}
 
-/* дрібні — сиблінги */
-.sib{margin:4px 0 12px 0;display:flex;flex-direction:column;gap:5px}
-.sib .s{
-  font-size:14px;padding:7px 12px;background:#fffdf8;border:1px solid var(--rule);
-  border-radius:2px;color:#2e2b26;
-}
-.sib .s b{font-weight:400}
-.sib .s i{font-style:normal;color:var(--dim);font-size:12.5px}
-.sib .s.gh{background:#f3f1ec;color:#4b4842}
-.sib .lbl{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);margin:6px 0 2px}
+#hint{font-size:12.5px;color:var(--dim);text-align:center;padding:9px 0 2px}
 
-/* ---- блоки ---- */
-.block{margin-top:52px;padding-top:30px;border-top:1px solid var(--rule)}
-.block h3{font-size:19px;font-weight:400;margin-bottom:6px}
-.block .note{color:var(--dim);font-size:14px;max-width:58ch;margin-bottom:16px}
-ul.docs{list-style:none;display:flex;flex-direction:column;gap:11px}
-ul.docs li{font-size:14.5px;padding-left:18px;position:relative;color:#2e2b26}
+/* ---- drawer ---- */
+#backdrop{position:fixed;inset:0;background:rgba(27,26,23,.34);opacity:0;pointer-events:none;transition:opacity .18s;z-index:9}
+#backdrop.on{opacity:1;pointer-events:auto}
+#drawer{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);
+  border-top:3px solid var(--pat);border-radius:16px 16px 0 0;
+  padding:16px 18px calc(22px + env(safe-area-inset-bottom));
+  transform:translateY(110%);transition:transform .22s cubic-bezier(.2,.7,.2,1);
+  max-width:620px;margin:0 auto;max-height:78vh;overflow:auto;box-shadow:0 -8px 30px rgba(40,30,15,.2)}
+#drawer.on{transform:translateY(0)}
+#drawer.pat{border-top-color:var(--pat)}#drawer.jew{border-top-color:var(--jew)}
+#drawer.mat{border-top-color:var(--mat)}#drawer.me{border-top-color:var(--me)}#drawer.wall{border-top-color:var(--wall)}
+#drawer .grip{width:38px;height:4px;border-radius:3px;background:var(--rule);margin:0 auto 12px}
+#drawer .dnm{font-size:22px;line-height:1.15}
+#drawer .drel{font-size:13px;color:var(--dim);margin-top:2px;text-transform:uppercase;letter-spacing:.07em}
+#drawer .ddt{margin-top:11px;font-size:14px;color:var(--ink);display:flex;flex-wrap:wrap;gap:4px 14px}
+#drawer .ddt b{font-weight:400;color:var(--dim)}
+#drawer .dnote{margin-top:12px;font-size:14.5px;line-height:1.55}
+#drawer .dsib{margin-top:14px}
+#drawer .dsib .lbl{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+#drawer .dsib div{font-size:14px;padding:6px 10px;background:#f3f1ec;border-radius:6px;margin-bottom:5px}
+#drawer .dsrc{margin-top:13px;font-size:12.5px;color:var(--dim);border-top:1px solid var(--rule);padding-top:10px}
+
+/* ---- reference blocks ---- */
+.block{margin:30px 0 0;padding-top:24px;border-top:1px solid var(--rule)}
+.block h3{font-size:18px;font-weight:400;margin-bottom:6px}
+.block .note{color:var(--dim);font-size:13.5px;max-width:60ch;margin-bottom:14px}
+.chain{font-size:15px;line-height:2}
+.chain b{font-weight:400}.chain span{color:var(--dim)}
+ul.docs{list-style:none;display:flex;flex-direction:column;gap:10px}
+ul.docs li{font-size:14px;padding-left:16px;position:relative;color:#2e2b26}
 ul.docs li::before{content:"";position:absolute;left:0;top:9px;width:6px;height:1px;background:var(--dim)}
 ul.docs li b{font-weight:400;color:var(--ink)}
-ul.docs li span{color:var(--dim);font-size:13px;display:block;margin-top:2px}
-
-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px}
-td{padding:8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
-td:first-child{color:var(--dim);width:58%;padding-right:14px}
-td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-
-footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--rule);font-size:12.5px;color:var(--dim);line-height:1.7}
-a{color:var(--pat)}
-@media(max-width:480px){
-  .gen{padding-left:46px}
-  .gen::before{left:13px}
-  .gen .yr{width:34px;font-size:10px}
-  .gen .yr::after{left:9px}
-}
+ul.docs li span{color:var(--dim);font-size:12.5px;display:block;margin-top:2px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:4px}
+td{padding:7px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+td:first-child{color:var(--dim);padding-right:12px}
+td:last-child{text-align:right;white-space:nowrap}
+footer{margin:34px 0 60px;padding-top:18px;border-top:1px solid var(--rule);font-size:12px;color:var(--dim);line-height:1.7}
 </style>
 </head>
 <body>
 <div class="wrap">
-
 <header>
-  <h1>Родовід<br><em>Ушакови</em> · Білі · Рибкіни</h1>
-  <p class="sub">Сім поколінь угору — від Києва 1998 до Мінська близько 1820. Зібрано з родинних переписок, документів Яд Вашем, списків Могильовської губернії та київських РАЦС.</p>
-  <div class="counts">
-    <div><b>7</b>поколінь</div>
-    <div><b>1810-ті</b>найглибший предок</div>
-    <div><b>6</b>загинули в гетто</div>
-    <div><b>30.12.2026</b>станом на</div>
-  </div>
+  <h1>Родовід <em>Ушакови</em> · Білі · Рибкіни</h1>
+  <p class="sub">Твоє дерево. Згори — ти, далі гілки в глибину: батьків бік ліворуч, материн праворуч. Найглибша гілка — єврейська, до Ноти Ушакова з Мінська, близько 1810-х.</p>
   <div class="legend">
-    <span><i class="dot d1"></i>підтверджено документом</span>
-    <span><i class="dot d2"></i>зі слів родини</span>
-    <span><i class="dot d3"></i>припущення</span>
-  </div>
-</header>
-
-<section>
-
-<!-- 0 -->
-<div class="gen">
-  <div class="yr">1998</div>
-  <h2>Покоління 0</h2>
-  <div class="p me">
-    <div class="nm">Білий Даніїл Дмитрович</div>
-    <div class="mt">10 лютого 1998, Київ · Оболонський РАЦС</div>
-  </div>
-  <div class="sib">
-    <div class="lbl">по мамі</div>
-    <div class="s"><b>Анастасія</b> — зведена сестра <i>· Мітіна за чоловіком Миколою · живуть у Німеччині · троє дітей — правнуки бабусі Ліни</i></div>
-    <div class="lbl">двоюрідний брат</div>
-    <div class="s"><b>Рибкін Антон Леонідович</b> <i>· 29 квітня 1991 · син тьоті Тані · носить прізвище бабусі Ліни, батько — Леонід · саме йому телефонують з Когалима про її здоров'я</i></div>
+    <span><i class="sw l-me"></i>я</span>
+    <span><i class="sw l-pat"></i>Білі</span>
+    <span><i class="sw l-jew"></i>Ушакови</span>
+    <span><i class="sw l-mat"></i>Рибкіни / Бояшенки</span>
+    <span style="margin-left:4px"><i class="conf"></i>документ</span>
+    <span><i class="conf c-word"></i>зі слів</span>
+    <span><i class="conf c-guess"></i>здогад</span>
   </div>
 </div>
 
-<!-- 1 -->
-<div class="gen">
-  <div class="yr">1960-ті</div>
-  <h2>Покоління 1 · батьки</h2>
-  <div class="p">
-    <div class="nm">Білий Дмитро Олександрович</div>
-    <div class="mt">17 грудня · Київ</div>
-    <div class="src"><i class="dot d1"></i>свідоцтво про народження Даніїла</div>
-  </div>
-  <div class="sib">
-    <div class="s"><b>Марина Олександрівна</b> — рідна сестра тата</div>
-  </div>
-  <div class="p m">
-    <div class="nm">Бояшенко Наталія Борисівна</div>
-    <div class="mt">15 серпня 1964</div>
-    <div class="src"><i class="dot d1"></i>документ</div>
-  </div>
-  <div class="sib">
-    <div class="lbl">мамина сестра</div>
-    <div class="s"><b>Татьяна Вадимівна Зіннатулліна</b> — «тьотя Таня» <i>· день народження 24 липня, рік невідомий · мати Антона · до шлюбу, найпевніше, теж Рибкіна · у 2020 жила в с. Дмитрівка на Черкащині · з мамою не спілкується</i></div>
-  </div>
-</div>
+<div id="treewrap"><div id="canvas"><svg id="lines"></svg></div></div>
+<div id="hint">Торкнись гілки — відкриються деталі · тягни, щоб пролистати дерево</div>
 
-<!-- 2 -->
-<div class="gen">
-  <div class="yr">1939</div>
-  <h2>Покоління 2 · дідусі й бабусі</h2>
-
-  <div class="p">
-    <div class="nm">Ушакова Любов Іллівна <span class="alt">· у документах воєнного часу Любов <b>Ізраїлівна</b></span></div>
-    <div class="mt">28 лютого 1939, Київ · лікарка · жива, Оболонь · прізвище при шлюбі не міняла</div>
-    <div class="src"><i class="dot d1"></i>техпаспорт на дачу · список евакуйованих Яд Вашем</div>
-  </div>
-  <div class="sib">
-    <div class="lbl">її брат і сестра</div>
-    <div class="s"><b>Тетяна Іллівна Ушакова</b> <i>· жила на Славутичі, з 2022 Ізраїль</i></div>
-    <div class="s gh"><b>Володимир</b> <i>· «дядя Вова», помер 21.04.2025, без дітей</i></div>
-  </div>
-
-  <div class="p">
-    <div class="nm">Білий Олександр</div>
-    <div class="mt">1 жовтня · лікар · помер близько 10 січня 2018</div>
-    <div class="src"><i class="dot d2"></i>зі слів родини · по батькові й батьки невідомі</div>
-  </div>
-  <div class="sib">
-    <div class="lbl">ймовірно брат тата — перша тріщина в стіні Білих, 30.12.2026</div>
-    <div class="s"><b>Білий Даниїл Олександрович</b> <i>· народився 16 грудня 1971 · по батькові Олександрович, як і тато — отже, найпевніше, другий син діда Олександра. Данила, схоже, назвали на честь нього. З родинного дерева на FamilySpace, яке тато веде з 2017</i></div>
-  </div>
-
-  <div class="p m">
-    <div class="nm">Рибкіна Ліна Василівна</div>
-    <div class="mt">5 травня 1940 · жива, 86 років · десять років інженерка АТС в університеті Шевченка · Поділ → Дніпровська набережна → у вересні 1987 виїхала в Когалим · у 1990-х десять років очолювала там архівний відділ · протестантка</div>
-    <div class="src"><i class="dot d1"></i>її власні листи · стаття про неї в когалимській пресі</div>
-  </div>
-  <div class="sib">
-    <div class="lbl">загадка, яку вона сама й підкинула</div>
-    <div class="s"><b>«Прожила в Україні 43 роки»</b> <i>· а виїхала у вересні 1987 — отже в Києві з 1944, хоча народилася 1940. Де народилася, досі невідомо. Найпростіше пояснення: родина була в евакуації й повернулася 1944-го</i></div>
-  </div>
-  <div class="sib">
-    <div class="lbl">ймовірно її рідні брати — знайдено 30.12.2026</div>
-    <div class="s"><b>Рибкін Лев Васильович</b> <i>· 13.02.1924, Київ · ДАК Р-1654, оп. 1, спр. 279, арк. 477</i></div>
-    <div class="s"><b>Рибкін Генадій Васильович</b> <i>· 12.08.1929, Київ · ДАК Р-1654, оп. 1, спр. 622, арк. 246</i></div>
-  </div>
-
-  <div class="p m">
-    <div class="nm">Борис <span class="alt">· кровний дід по мамі</span></div>
-    <div class="mt">прізвище невідоме · роки життя невідомі · народився орієнтовно 1930–1942 · за десять років переписок, 2017–2026, не згаданий <b>жодного разу</b></div>
-    <div class="src"><i class="dot d3"></i>робоча версія: прізвище Бояшенко — 55%</div>
-  </div>
-  <div class="sib">
-    <div class="s"><b>Вадим Кузьмич</b> <i>· другий чоловік Ліни, вітчим мами — вона зве його «тато». Данилові не кровний. День народження 7 листопада, з Ліною щонайменше з 1979-го, поїхав з нею в Когалим 1987-го, двадцять два роки був там пастором церкви, помер близько 2017-го. Прізвище невідоме. Його рідна сестра Таня живе в Берліні</i></div>
-  </div>
-</div>
-
-<!-- 3 -->
-<div class="gen">
-  <div class="yr">1913</div>
-  <h2>Покоління 3 · прадіди</h2>
-  <div class="p">
-    <div class="nm">Ушаков Ізраїль Львович <span class="alt">· удома Ілля</span></div>
-    <div class="mt">1913, Київ · фотограф, пізніше Київський дім моди · у війну начгосп «Дому оборони» МПВО · евакуація в Камишин, вул. Калініна 10</div>
-    <div class="src"><i class="dot d1"></i>Яд Вашем, мікрофільм JM/5572078, кадр 00564, рядок 1662</div>
-  </div>
-  <div class="p">
-    <div class="nm">Ушакова Рахіль Аронівна</div>
-    <div class="mt">1913 · у евакуації не працювала · ім'я підтвердила бабуся Люба</div>
-    <div class="src"><i class="dot d1"></i>той самий список, рядок 1663</div>
-  </div>
-  <div class="p m">
-    <div class="nm">Василь Рибкін</div>
-    <div class="mt">близько 1895–1900, Київ · батько Ліни, Лева і Генадія</div>
-    <div class="src"><i class="dot d2"></i>по батькові дітей</div>
-  </div>
-  <div class="p m">
-    <div class="nm">Мати Ліни <span class="alt">· ім'я невідоме</span></div>
-    <div class="mt">була жива в серпні 1964-го — Ліна підписала фото «Я з мамулею за тиждень до пологів Наташі»</div>
-    <div class="src"><i class="dot d1"></i>підпис до родинного фото, 1964</div>
-  </div>
-</div>
-
-<!-- 4 -->
-<div class="gen">
-  <div class="yr">1880-ті</div>
-  <h2>Покоління 4 · прапрадіди</h2>
-  <div class="p">
-    <div class="nm">Лейб (Лев) Ушаков</div>
-    <div class="mt">Орша → Мінськ, переїзд до 1903 · семеро дітей</div>
-    <div class="src"><i class="dot d1"></i>листи свідчень Яд Вашем, подала Діна Соломонівна Ушакова, Кір'ят-Гат, 1993–94</div>
-  </div>
-  <div class="p">
-    <div class="nm">Рися-Бейля Ботвіннік</div>
-    <div class="mt">дружина Лейби · Ботвіннік — відоме мінське прізвище</div>
-    <div class="src"><i class="dot d1"></i>листи свідчень</div>
-  </div>
-  <div class="sib">
-    <div class="lbl">їхні діти — брати й сестри прадіда Ізраїля</div>
-    <div class="s gh"><b>Лазар</b> 1903 <i>· дружина Діна Соломонівна, донька Емма 1941</i></div>
-    <div class="s gh"><b>Соня</b> 1907 <i>· загинула в Мінському гетто, червень 1942</i></div>
-    <div class="s"><b>Рахіль Львівна</b> 1909 <i>· інженерка-хімікиня воєнного заводу, Мінськ → евакуація з родиною брата</i></div>
-    <div class="s gh"><b>Добруся</b> <i>· Мінське гетто, літо 1942</i></div>
-    <div class="s gh"><b>Віра Соловейчик</b> <i>· дівоче Ушакова · Мінське гетто 1942</i></div>
-    <div class="s gh"><b>Марія Гуревич</b> <i>· дівоче Ушакова · Мінське гетто 1942</i></div>
-    <div class="s"><b>Ізраїль</b> 1913 <i>· відділився в Київ — прадід</i></div>
-  </div>
-  <div class="p">
-    <div class="nm">Арон</div>
-    <div class="mt">батько Рахілі Аронівни · його друга донька вийшла за Грайцера</div>
-    <div class="src"><i class="dot d1"></i>по батькові прабабусі</div>
-  </div>
-</div>
-
-<!-- 5 -->
-<div class="gen">
-  <div class="yr">1840-ті</div>
-  <h2>Покоління 5</h2>
-  <div class="p">
-    <div class="nm">Сроль Нотов Ушаков <span class="alt">· Сроль = Ізраїль</span></div>
-    <div class="mt">домовласник Мінська, Александровська вул., 3-тя частина міста · у 1891 живий</div>
-    <div class="src"><i class="dot d1"></i>Памятная книжка Минской губернии, окладні книги жовтня 1891, с. 110</div>
-  </div>
-  <div class="sib">
-    <div class="lbl">його брат</div>
-    <div class="s"><b>Еля Нотов Ушаков</b> <i>· сусідній будинок на тій самій вулиці</i></div>
-    <div class="s"><b>Соломон Ізраїлевич</b> 1874 <i>· бухгалтер, Ленінград, помер у блокаду 19.03.1942 · ймовірний брат Лейби</i></div>
-  </div>
-</div>
-
-<!-- 6 -->
-<div class="gen">
-  <div class="yr">1810-ті</div>
-  <h2>Покоління 6 · найглибший предок</h2>
-  <div class="p">
-    <div class="nm">Нота Ушаков</div>
-    <div class="mt">народився орієнтовно 1810–1825 · їдишське Нотэ, від імені Натан · прапрапрапрадід Даніїла</div>
-    <div class="src"><i class="dot d1"></i>по батькові синів Сроля та Елі у списку 1891 року</div>
-  </div>
-</div>
-
-</section>
-
+<div class="wrap">
 <div class="block">
-  <h3>Ланцюг на вісім кроків</h3>
-  <p class="note">Ізраїля 1913 назвали на честь діда Сроля — за ашкеназьким звичаєм називати на честь померлого предка. Це підтверджує з'єднання.</p>
-  <p style="font-size:15px;line-height:2.1">Нота <span style="color:#6e6a62">→</span> Сроль <span style="color:#6e6a62">→</span> Лейб <span style="color:#6e6a62">→</span> Ізраїль <span style="color:#6e6a62">→</span> Любов <span style="color:#6e6a62">→</span> Дмитро <span style="color:#6e6a62">→</span> Даніїл</p>
+  <h3>Пряма лінія, вісім кроків</h3>
+  <p class="note">Ізраїля 1913 назвали на честь діда Сроля — за ашкеназьким звичаєм на честь померлого предка. Це й підтверджує з'єднання.</p>
+  <p class="chain"><b>Нота</b> <span>→</span> <b>Сроль</b> <span>→</span> <b>Лейб</b> <span>→</span> <b>Ізраїль</b> <span>→</span> <b>Любов</b> <span>→</span> <b>Дмитро</b> <span>→</span> <b>Даніїл</b></p>
 </div>
 
 <div class="block">
   <h3>Бокові гілки, які живі</h3>
   <ul class="docs">
-    <li><b>Ізраїль, Зіхрон-Яаков.</b> Тетяна Іллівна — рідна сестра бабусі. Її донька Раяна вже складала це дерево у 2022 і знайшла близько 20 родичів у Фейсбуці через правнучку Стелли. <span>Найшвидший шлях углиб — поговорити з нею.</span></li>
-    <li><b>Цюрих.</b> Рудольф Грайцер — лікар, Stadtspital Triemli. Четвероюрідний брат. <span>Гостював у нього 1–3 серпня 2025.</span></li>
-    <li><b>Нью-Йорк.</b> Mikhail Graytser, Yeshiva University. <span>Лист 2018 року.</span></li>
-    <li><b>Київ.</b> Люда Грайцер. Геннадій Грайцер — друг і колега тата, троюрідний брат Дмитра — помер у 2021 від ковіду. <span>Грайцери — свояки, не кров: бабуся Гени була донькою Арона, рідною сестрою прабабусі Рахілі.</span></li>
+    <li><b>Ізраїль, Зіхрон-Яаков.</b> Тетяна Іллівна — рідна сестра бабусі. Її донька Раяна вже складала це дерево у 2022 і знайшла близько 20 родичів через правнучку Стелли. <span>Найшвидший шлях углиб — поговорити з нею.</span></li>
+    <li><b>Цюрих.</b> Рудольф Грайцер, лікар. Четвероюрідний брат. Грайцери — свояки, не кров: бабуся Гени була донькою Арона.</li>
+    <li><b>Нью-Йорк.</b> Mikhail Graytser, Yeshiva University.</li>
+  </ul>
+</div>
+
+<div class="block">
+  <h3>Шість питань, що коштують дорожче за місяць архівів</h3>
+  <p class="note">Материнський бік тримається на живих людях, не на паперах. Кожне питання — одне речення.</p>
+  <ul class="docs">
+    <li><b>Мамі:</b> «Бояшенко — це прізвище твого тата, чи ти його колись брала?» <span>Головне питання всієї лінії. Дівоче — значить дід це Борис Бояшенко.</span></li>
+    <li><b>Мамі:</b> «Як повністю звали твого рідного тата — по батькові, і коли народився?» <span>Казати «рідного», бо татом вона зве Вадима.</span></li>
+    <li><b>Бабусі Ліні:</b> «В якому році народилась тьотя Таня?» <span>Пізніше 1964 — вона донька Вадима; раніше — повнорідна сестра мами.</span></li>
+    <li><b>Бабусі Ліні:</b> «Яке в тебе було прізвище до заміжжя?» <span>На цьому тримається вся логіка про Бояшенка й братів Рибкіних.</span></li>
+    <li><b>Бабусі Ліні:</b> «Як звали твоїх маму й тата і скільки було братів і сестер?» <span>Єдиний спосіб підтвердити Лева й Генадія без архіву.</span></li>
+    <li><b>Татові:</b> «Хто батьки дідуся Олександра і де він похований?» <span>Лінія Білих — твоя Y-хромосома — починається саме тут. Плюс відкрити дерево на FamilySpace, яке тато веде з 2017.</span></li>
+  </ul>
+</div>
+
+<div class="block">
+  <h3>Документи, що закриють головне</h3>
+  <ul class="docs">
+    <li><b>Єврейський бік — НІАБ, Мінськ.</b> Фонд 917 оп.1 (шлюб Лейби → «Лейба Сролев Ушаков», доказ ланцюга); фонд 1226 оп.2 (народження Рахілі 1909 → ім'я матері); фонд 330 оп.1 спр.2002 (посімейний список міщан-євреїв 1894 — вся родина Ноти поіменно; за індексом JewishGen прізвище Ushakov там Є). <span>Народження й шлюби лежать безкоштовно на FamilySearch, плівки 4388731 і 4388732.</span></li>
+    <li><b>Материн бік.</b> Актовий запис про народження мами 15.08.1964 — там повне ім'я Бориса (замовляє сама мама). Народження Ліни 05.05.1940 — уже відкрите, понад 75 років: батьки й місце народження.</li>
+    <li><b>Бік Білих.</b> Дерево на FamilySpace (твій акаунт з 2017) + свідоцтво про народження й партквиток прадіда в бабусі на Оболоні.</li>
+    <li><b>ДНК.</b> Autosomal-тест бабусі Любові — вона єдина жива з ДНК Ізраїля і Рахілі, їй 87, це терміново.</li>
   </ul>
 </div>
 
 <div class="block">
   <h3>Що ще не знайдено</h3>
   <table>
-    <tr><td>По батькові й батьки діда Олександра Білого</td><td>0% — але є дерево на FamilySpace</td></tr>
+    <tr><td>Батьки діда Олександра Білого</td><td>дерево на FamilySpace</td></tr>
     <tr><td>Прізвище кровного діда Бориса</td><td>55%, версія Бояшенко</td></tr>
     <tr><td>Чи Рибкіна — дівоче прізвище Ліни</td><td>65%</td></tr>
-    <tr><td>Чи Тетяна — сестра по матері, а не повнорідна</td><td>55%</td></tr>
+    <tr><td>Чи Тетяна — сестра по матері</td><td>55%</td></tr>
     <tr><td>Де народилася Ліна</td><td>0%</td></tr>
-    <tr><td>Прізвище Вадима Кузьмича</td><td>0%</td></tr>
-    <tr><td>Хто така Таїсія з поминального списку</td><td>0%</td></tr>
-    <tr><td>Батько Арона (друга прапрадідова лінія)</td><td>0%</td></tr>
     <tr><td>Батько Ноти — глибше 1810-х</td><td>20–30%</td></tr>
-    <tr><td>Чи міняли прізвище з Іцхокін на Ушаков</td><td>≤15%, радше ні</td></tr>
   </table>
 </div>
 
-<div class="block">
-  <h3>Шість питань, які коштують дорожче за місяць архівів</h3>
-  <p class="note">Материнська лінія тримається на живих людях, а не на паперах. Кожне питання — одне речення, і кожне закриває окрему дірку.</p>
-  <ul class="docs">
-    <li><b>Мамі:</b> «Бояшенко — це прізвище твого тата, чи ти його колись брала?» <span>Головне питання всієї материнської лінії. Якщо дівоче — дід це Борис Бояшенко, і далі вже є за чим шукати.</span></li>
-    <li><b>Мамі:</b> «А як повністю звали твого рідного тата — по батькові, і коли він народився?» <span>Казати саме «рідного», бо татом вона зве Вадима.</span></li>
-    <li><b>Бабусі Ліні:</b> «А в якому році народилась тьотя Таня?» <span>Один рік розводить дві версії: пізніше 1964-го — Тетяна донька Вадима; раніше — вона повнорідна сестра мами, а по батькові їй дав вітчим.</span></li>
-    <li><b>Бабусі Ліні:</b> «А яке в тебе було прізвище до заміжжя?» <span>На відповіді тримається вся логіка про Бояшенка й про братів Рибкіних.</span></li>
-    <li><b>Бабусі Ліні:</b> «Як звали твоїх маму й тата і скільки в тебе було братів і сестер?» <span>Єдиний спосіб підтвердити Лева й Генадія, не чекаючи архіву. І заразом — де вона народилася.</span></li>
-    <li><b>Бабусі Ліні:</b> «А яке повне ім'я дідуся Вадима — прізвище й по батькові?» <span>Його прізвища немає ніде в жодному архіві. Без нього не перевірити по батькові Тетяни.</span></li>
-  </ul>
-</div>
-
-<div class="block">
-  <h3>Документи материнської лінії</h3>
-  <ul class="docs">
-    <li><b>Актовий запис про народження мами, 15.08.1964</b> — найцінніший. <span>Там ПІБ, вік і місце народження обох батьків, тобто повне ім'я Бориса. Запис молодший за 75 років, тож замовляти має сама мама у ДРАЦС за місцем реєстрації.</span></li>
-    <li><b>Запис про народження Ліни Василівни, 05.05.1940</b> — уже відкритий, понад 75 років. <span>Там її батьки й місце народження — заразом розв'яже загадку «43 роки в Україні».</span></li>
-    <li><b>Народження Лева 1924 і Генадія 1929</b> — ДАК Р-1654, оп. 1, спр. 279 арк. 477 і спр. 622 арк. 246. <span>Імена батьків і київська адреса. Це перевірка версії «Рибкіни з Подолу».</span></li>
-    <li><b>Некролог пастора когалимської церкви</b>, який відслужив 22 роки й помер близько 2017-го. <span>Прізвище цього пастора — це прізвище Вадима Кузьмича. Громада пов'язана зі «Словом життя», сусідні — Нижньовартовськ, Сургут.</span></li>
-  </ul>
-</div>
-
-<div class="block">
-  <h3>Три документи, які закриють головне</h3>
-  <ul class="docs">
-    <li><b>НІАБ, фонд 917, опис 1</b> — шлюби мінського рабинату 1890–1915. <span>Шлюб Лейби дасть запис «Лейба Сролев Ушаков» — прямий доказ з'єднання з Нотою.</span></li>
-    <li><b>НІАБ, фонд 1226, опис 2</b> — народження в Мінську, серед них 1909 рік. <span>Народження Рахілі Львівни назве ім'я матері — звірка з Рисею-Бейлею Ботвіннік. Плівки 4388731 і 4388732 лежать безкоштовно на FamilySearch.</span></li>
-    <li><b>НІАБ, фонд 330, опис 1, справа 2002</b> — посімейний список міщан-євреїв Мінська 1894: 884 родини, 1612 осіб. <span>За покажчиком JewishGen прізвище Ushakov у списку є. Це вся родина Ноти поіменно, з віком.</span></li>
-  </ul>
-</div>
-
-<div class="block">
-  <h3>Найперше, що варто зробити</h3>
-  <ul class="docs">
-    <li><b>Звороти старих фото в бабусі на Оболоні.</b> <span>Якщо на картоні стоїть штамп ательє «Ицхокин» — це пояснило б одразу все: і «наше прізвище було Іцхаков», і Оршу, і фотографа в роду. Один вечір з ліхтариком.</span></li>
-    <li><b>Свідоцтво про народження прадіда і його партквиток.</b> <span>Лежать у бабусі. Там імена його батьків — закриває покоління 4 документально.</span></li>
-    <li><b>Autosomal-тест ДНК бабусі Любові.</b> <span>Вона єдина жива людина з ДНК Ізраїля і Рахілі. Їй 87 — це терміново. Y-хромосома Даніїла йде від Білих і до Ушакових стосунку не має.</span></li>
-  </ul>
-</div>
-
 <footer>
-  Приватна сторінка, закрита від пошукових систем. Адреси, телефони, документні номери й дані неповнолітніх сюди не винесені — вони лише в зашифрованій нотатці.<br>
-  Зелена позначка — прочитано в документі власними очима. Жовта — зі слів родини. Червона — поки що здогад.
+  Приватна сторінка, закрита від пошукових систем. Адреси, телефони, документні номери й дані неповнолітніх сюди не винесені — лише в зашифрованій нотатці.<br>
+  Суцільна позначка — прочитано в документі. Пунктир — зі слів родини. Крапки — поки що здогад.
 </footer>
-
 </div>
+</div>
+
+<div id="backdrop"></div>
+<div id="drawer">
+  <div class="grip"></div>
+  <div class="dnm"></div>
+  <div class="drel"></div>
+  <div class="ddt"></div>
+  <div class="dnote"></div>
+  <div class="dsib"></div>
+  <div class="dsrc"></div>
+</div>
+
+<script>
+const T = {
+ id:'me', nm:'Даніїл', full:'Білий Даніїл Дмитрович', yr:'1998', line:'me', conf:'doc',
+ rel:'це ти', dt:{'Народився':'10 лютого 1998, Київ'},
+ note:'Звідси дерево росте вглиб: ліворуч батьків бік (Білі й Ушакови), праворуч материн (Рибкіни й Бояшенки).',
+ sib:['Анастасія — зведена сестра, Мітіна за чоловіком, у Німеччині','Рибкін Антон Леонідович, 1991 — двоюрідний брат'],
+ src:'Актовий запис, Оболонський РАЦС',
+ parents:[
+  { id:'bat', nm:'Дмитро', full:'Білий Дмитро Олександрович', yr:'1971', line:'pat', conf:'doc',
+    rel:'твій тато', dt:{'Народився':'16 грудня 1971, Київ'},
+    note:'По батькові Олександрович — син діда Олександра. На FamilySpace його профіль помилково підписали «Даниїл» — це він, Дмитро.',
+    sib:['Марина Олександрівна — рідна сестра тата'],
+    src:'Родинне дерево на FamilySpace',
+    parents:[
+      { id:'ded_bil', nm:'Олександр', full:'Білий Олександр', yr:'†2018', line:'pat', conf:'word',
+        rel:'дід по татові — «дідусь Саша»', dt:{'Народився':'1 жовтня','Помер':'близько 10 січня 2018'},
+        note:'Лікар. По батькові й батьки невідомі. Щороку в річницю їздять на кладовище. Твоя Y-хромосома йде саме по цій лінії — і це поки найбільша дірка.',
+        src:'Зі слів родини',
+        parents:[ {id:'w_bil', nm:'далі невідомо', line:'wall', conf:'guess', rel:'стіна лінії Білих',
+          note:'Батьки Олександра невідомі. Два шляхи: відкрити дерево тата на FamilySpace (familyspace.ru, твій акаунт з 2017) і спитати тата, хто батьки дідуся й де він похований.', src:'—'} ] },
+      { id:'bab', nm:'Любов', full:'Ушакова Любов Іллівна', yr:'1939', line:'jew', conf:'doc',
+        rel:'бабуся по татові — серце єврейської лінії', dt:{'Народилася':'28 лютого 1939, Київ','Жива':'Оболонь'},
+        note:'Лікарка. Прізвище при шлюбі не міняла — лишилася Ушаковою. Голова родини. Єдина жива людина з ДНК Ізраїля і Рахілі — autosomal-тест у неї терміновий.',
+        sib:['Тетяна Іллівна — з 2022 Ізраїль','Володимир — помер 21.04.2025'],
+        src:'Техпаспорт на дачу · список евакуйованих Яд Вашем',
+        parents:[
+          { id:'izr', nm:'Ізраїль', full:'Ушаков Ізраїль Львович', yr:'1913', line:'jew', conf:'doc',
+            rel:'прадід — удома Ілля', dt:{'Народився':'1913','Фах':'фотограф, Київський дім моди'},
+            note:'У війну начгосп «Дому оборони» МПВО, евакуація в Камишин. Один із семи дітей Лейби — решта лишилися в Мінську й майже всі загинули в гетто 1942.',
+            sib:['Лазар 1903','Соня 1907 — гетто 1942','Рахіль Львівна 1909 — інженерка-хімікиня','Добруся — гетто 1942','Віра Соловейчик — гетто 1942','Марія Гуревич — гетто 1942'],
+            src:'Яд Вашем, мікрофільм JM/5572078, кадр 00564',
+            parents:[
+              { id:'lejb', nm:'Лейб (Лев)', full:'Лейб (Лев) Ушаков', yr:'~1880-ті', line:'jew', conf:'doc',
+                rel:'прапрадід', dt:{'Звідки':'Орша → Мінськ, до 1903'},
+                note:'Велика родина осіла в Мінську; Ізраїль відділився в Київ.',
+                src:'Листи свідчень Яд Вашем, подала Діна Соломонівна Ушакова, Кір\u2019ят-Гат, 1993–94',
+                parents:[
+                  { id:'srol', nm:'Сроль', full:'Сроль Нотов Ушаков', yr:'~1840-ві', line:'jew', conf:'doc',
+                    rel:'прапрапрадід — Сроль = Ізраїль', dt:{'Де':'Мінськ, Александровська вул.'},
+                    note:'Домовласник Мінська, у 1891 живий. Онука Ізраїля назвали на його честь.',
+                    sib:['Еля Нотов — рідний брат, сусідній будинок','Соломон Ізраїлевич 1874 — Ленінград, † блокада'],
+                    src:'Памятная книжка Минской губернии, окладні книги 1891, с.110',
+                    parents:[
+                      { id:'nota', nm:'Нота', full:'Нота Ушаков', yr:'~1810-25', line:'jew', conf:'doc',
+                        rel:'найглибший предок — прапрапрапрадід', dt:{'Народився':'орієнтовно 1810–1825','Ім\u2019я':'їдишське Нотэ, від Натан'},
+                        note:'Глибше за нього поки нічого. Наступний крок — посімейний список міщан-євреїв Мінська 1894 (НІАБ ф.330 оп.1 спр.2002): там уся його родина поіменно, з віком.',
+                        src:'По батькові синів Сроля й Елі у списку 1891' } ] } ] },
+              { id:'rysja', nm:'Рися-Бейля', full:'Рися-Бейля Ботвіннік', yr:'~1880-ті', line:'jew', conf:'doc',
+                rel:'прапрабабуся', dt:{'Прізвище':'Ботвіннік — відоме мінське'},
+                note:'Дружина Лейби, мати сімох.', src:'Листи свідчень Яд Вашем' } ] },
+          { id:'rahil', nm:'Рахіль', full:'Ушакова Рахіль Аронівна', yr:'1913', line:'jew', conf:'doc',
+            rel:'прабабуся', dt:{'Народилася':'1913'},
+            note:'Ім\u2019я підтвердила бабуся Люба — саме це довело, що картка евакуйованих наша. Її сестра вийшла за Грайцера (звідси свояки Грайцери).',
+            src:'Список евакуйованих, рядок 1663',
+            parents:[
+              { id:'aron', nm:'Арон', full:'Арон', yr:'~1880-ті', line:'jew', conf:'doc',
+                rel:'прапрадід', dt:{},
+                note:'Батько Рахілі. Друга його донька — бабуся Гени Грайцера. Орша може бути саме лінією Арона.', src:'По батькові прабабусі' } ] } ] } ] },
+  { id:'mam', nm:'Наталія', full:'Бояшенко Наталія Борисівна', yr:'1964', line:'mat', conf:'doc',
+    rel:'твоя мама', dt:{'Народилася':'15 серпня 1964'},
+    note:'Ліна була з власною матір\u2019ю за тиждень до пологів — серпень 1964.',
+    sib:['Татьяна Вадимівна Зіннатулліна — «тьотя Таня», ДН 24 липня, мати Антона'],
+    src:'Документ',
+    parents:[
+      { id:'boris', nm:'Борис', full:'Борис', yr:'~1935', line:'mat', conf:'guess',
+        rel:'кровний дід по мамі', dt:{'Народився':'орієнтовно 1930–1942'},
+        note:'Прізвище невідоме, провідна версія — Бояшенко (55%). За десять років переписок не згаданий жодного разу. Закриє його актовий запис про народження мами 1964.',
+        src:'Робоча версія',
+        parents:[ {id:'w_bor', nm:'далі невідомо', line:'wall', conf:'guess', rel:'стіна материної лінії',
+          note:'Поки прізвище Бориса невідоме, кровна материнська лінія не йде глибше. Спитати маму прямо: «Бояшенко — прізвище твого тата?»', src:'—'} ] },
+      { id:'lina', nm:'Ліна', full:'Рибкіна Ліна Василівна', yr:'1940', line:'mat', conf:'doc',
+        rel:'бабуся по мамі', dt:{'Народилася':'5 травня 1940','Жива':'Когалим'},
+        note:'Десять років інженерка АТС в університеті Шевченка; у вересні 1987 виїхала в Когалим, у 1990-х очолювала там архівний відділ. Протестантка. Каже «прожила в Україні 43 роки» — у Києві з 1944, хоча народилася 1940: ймовірно евакуація й повернення.',
+        sib:['Рибкін Лев Васильович 1924','Рибкін Генадій Васильович 1929'],
+        src:'Її листи · стаття в когалимській пресі',
+        parents:[
+          { id:'vasyl', nm:'Василь', full:'Василь Рибкін', yr:'~1895-1900', line:'mat', conf:'word',
+            rel:'прадід', dt:{'Де':'Київ'},
+            note:'Батько Ліни, Лева і Генадія. Родина жила в Києві вже у 1920-х.', src:'По батькові дітей' },
+          { id:'mati_liny', nm:'мати Ліни', full:'Мати Ліни — ім\u2019я невідоме', yr:'?', line:'mat', conf:'doc',
+            rel:'прабабуся', dt:{'Жива':'у серпні 1964'},
+            note:'Ліна підписала фото: «Я з мамулею за тиждень до пологів Наташі. Серпень 1964». Ім\u2019я ще не знаємо.', src:'Підпис до родинного фото' } ] } ] } ]
+};
+
+const NODE_W=152, XS=176, YS=132, PAD=26;
+let leaf=0; const nodes=[], links=[];
+(function walk(n,d,p){
+  n._d=d; n._p=p;
+  if(n.parents&&n.parents.length){ n.parents.forEach(c=>walk(c,d+1,n));
+    n._x=n.parents.reduce((s,c)=>s+c._x,0)/n.parents.length; }
+  else { n._x=leaf*XS; leaf++; }
+  n._y=d*YS; nodes.push(n); if(p) links.push([p,n]);
+})(T,0,null);
+const minX=Math.min(...nodes.map(n=>n._x));
+nodes.forEach(n=>n._x-=minX);
+const W=Math.max(...nodes.map(n=>n._x))+NODE_W+PAD*2;
+const H=Math.max(...nodes.map(n=>n._y))+76+PAD*2;
+
+const canvas=document.getElementById('canvas');
+const svg=document.getElementById('lines');
+canvas.style.width=W+'px'; canvas.style.height=H+'px';
+svg.setAttribute('width',W); svg.setAttribute('height',H);
+const cx=n=>PAD+n._x+NODE_W/2;
+links.forEach(([p,c])=>{
+  const x1=cx(p), y1=PAD+p._y+76, x2=cx(c), y2=PAD+c._y, my=(y1+y2)/2;
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+  path.setAttribute('d',`M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`);
+  path.setAttribute('fill','none'); path.setAttribute('stroke','#cfc7b6'); path.setAttribute('stroke-width','1.6');
+  svg.appendChild(path);
+});
+const init=c=> (c&&c.trim())?c.trim()[0]:'•';
+nodes.forEach(n=>{
+  const el=document.createElement('div');
+  el.className='node '+(n.line||'pat');
+  el.style.left=(PAD+n._x)+'px'; el.style.top=(PAD+n._y)+'px';
+  if(n.line==='wall'){
+    el.innerHTML=`<div class="top"><div class="av wall">?</div><div class="nnm">${n.nm}</div></div>`;
+  }else{
+    const kids=n.parents?`<div class="kids">↓ ${n.parents.length}</div>`:'';
+    el.innerHTML=`<span class="cdot ${n.conf}"></span><div class="top"><div class="av ${n.line}">${init(n.nm)}</div>`+
+      `<div><div class="nnm">${n.nm}</div><div class="nyr">${n.yr||''}</div></div></div>${kids}`;
+  }
+  el.addEventListener('click',e=>{e.stopPropagation();openDrawer(n);});
+  canvas.appendChild(el);
+});
+
+const dr=document.getElementById('drawer'), bd=document.getElementById('backdrop');
+function openDrawer(n){
+  dr.className='on '+(n.line||'pat');
+  dr.querySelector('.dnm').textContent=n.full||n.nm;
+  dr.querySelector('.drel').textContent=n.rel||'';
+  const dt=dr.querySelector('.ddt'); dt.innerHTML='';
+  if(n.dt) for(const k in n.dt){const s=document.createElement('span');s.innerHTML=`<b>${k}:</b> ${n.dt[k]}`;dt.appendChild(s);}
+  dr.querySelector('.dnote').textContent=n.note||'';
+  const sb=dr.querySelector('.dsib'); sb.innerHTML='';
+  if(n.sib&&n.sib.length){ sb.innerHTML='<div class="lbl">поруч на цьому коліні</div>'+n.sib.map(s=>`<div>${s}</div>`).join(''); }
+  dr.querySelector('.dsrc').textContent=n.src&&n.src!=='—'?('Джерело: '+n.src):'';
+  bd.classList.add('on');
+}
+function close(){dr.className='';bd.classList.remove('on');}
+bd.addEventListener('click',close);
+document.querySelector('#drawer .grip').addEventListener('click',close);
+
+// center on "Я" + drag-to-pan
+const tw=document.getElementById('treewrap');
+requestAnimationFrame(()=>{ tw.scrollLeft=cx(T)-tw.clientWidth/2; });
+let down=false,sx,sy,sl,st,moved;
+tw.addEventListener('pointerdown',e=>{down=true;moved=false;sx=e.clientX;sy=e.clientY;sl=tw.scrollLeft;st=tw.scrollTop;tw.classList.add('drag');});
+tw.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>5)moved=true;tw.scrollLeft=sl-dx;tw.scrollTop=st-dy;});
+addEventListener('pointerup',()=>{down=false;tw.classList.remove('drag');});
+tw.addEventListener('click',e=>{if(moved)e.stopPropagation();},true);
+</script>
 </body>
 </html>
